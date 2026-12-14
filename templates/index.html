@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Analyzer — Universal Excel &amp; CSV Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f5f7fb;
+  --bg-accent:radial-gradient(1200px 600px at 8% -10%, rgba(99,102,241,.16), transparent 60%),
+              radial-gradient(900px 500px at 100% 0%, rgba(6,182,212,.14), transparent 55%),
+              radial-gradient(800px 500px at 50% 110%, rgba(236,72,153,.08), transparent 60%);
+  --card:rgba(255,255,255,.86);
+  --card-solid:#ffffff;
+  --surface:#f1f5f9;
+  --text:#0b1220;
+  --muted:#64748b;
+  --line:rgba(15,23,42,.08);
+  --primary:#6366f1;
+  --primary-2:#06b6d4;
+  --accent:#ec4899;
+  --good:#10b981;
+  --good-bg:rgba(16,185,129,.12);
+  --warn:#d97706;
+  --warn-bg:rgba(245,158,11,.14);
+  --bad:#ef4444;
+  --bad-bg:rgba(239,68,68,.12);
+  --shadow:0 1px 2px rgba(15,23,42,.04), 0 12px 32px -14px rgba(15,23,42,.18);
+  --radius:18px;
+}
+html[data-theme="dark"]{
+  --bg:#070b16;
+  --bg-accent:radial-gradient(1200px 600px at 8% -10%, rgba(99,102,241,.24), transparent 60%),
+              radial-gradient(900px 500px at 100% 0%, rgba(6,182,212,.18), transparent 55%),
+              radial-gradient(800px 500px at 50% 110%, rgba(236,72,153,.12), transparent 60%);
+  --card:rgba(15,23,42,.72);
+  --card-solid:#0f172a;
+  --surface:rgba(30,41,59,.7);
+  --text:#e8eef8;
+  --muted:#8b9bb4;
+  --line:rgba(148,163,184,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 18px 40px -18px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;
+  background:var(--bg);background-image:var(--bg-accent);background-attachment:fixed;
+  color:var(--text);
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  line-height:1.55;padding:24px 18px 56px;overflow-x:hidden;
+}
+.wrap{max-width:1280px;margin:0 auto;min-width:0}
+
+/* Header */
+.topbar{
+  position:sticky;top:12px;z-index:50;
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+  padding:12px 16px;margin-bottom:22px;border-radius:var(--radius);
+  background:var(--card);backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid var(--line);box-shadow:var(--shadow);
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{
+  width:44px;height:44px;flex:0 0 auto;border-radius:14px;display:grid;place-items:center;font-size:1.3rem;
+  background:linear-gradient(135deg,#6366f1 0%,#06b6d4 55%,#10b981 100%);
+  box-shadow:0 10px 22px -8px rgba(99,102,241,.6);
+}
+h1{margin:0;font-size:1.4rem;font-weight:800;letter-spacing:-.025em}
+.sub{color:var(--muted);font-size:.86rem;margin:2px 0 0}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+select,input[type="text"],input[type="number"]{
+  font:inherit;font-size:.86rem;color:var(--text);
+  background:var(--card-solid);border:1px solid var(--line);border-radius:11px;
+  padding:9px 12px;outline:none;transition:border-color .18s,box-shadow .18s;
+}
+select:focus,input[type="text"]:focus,input[type="number"]:focus{
+  border-color:var(--primary);box-shadow:0 0 0 4px rgba(99,102,241,.16);
+}
+select{padding-right:30px}
+
+/* Buttons */
+button,.btn{
+  font:inherit;font-size:.85rem;font-weight:650;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 15px;border-radius:11px;border:1px solid var(--line);
+  background:var(--card-solid);color:var(--text);cursor:pointer;text-decoration:none;white-space:nowrap;
+  transition:transform .12s,box-shadow .18s,border-color .18s,background .18s,color .18s;
+}
+button:hover,.btn:hover{transform:translateY(-1px);border-color:rgba(99,102,241,.5);box-shadow:0 6px 16px -8px rgba(99,102,241,.45)}
+button:active,.btn:active{transform:translateY(0)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+button.primary{
+  border:none;color:#fff;
+  background:linear-gradient(135deg,#6366f1 0%,#06b6d4 100%);
+  box-shadow:0 10px 22px -8px rgba(99,102,241,.6);
+}
+button.primary:hover{box-shadow:0 12px 26px -8px rgba(99,102,241,.75);color:#fff}
+button.danger{color:var(--bad);border-color:rgba(239,68,68,.3);background:transparent}
+button.danger:hover{background:var(--bad-bg);border-color:var(--bad);box-shadow:none}
+button.small{padding:6px 11px;font-size:.78rem;border-radius:9px}
+button.ghost{background:transparent}
+button.active-pill{
+  background:linear-gradient(135deg,rgba(99,102,241,.18),rgba(6,182,212,.14));
+  border-color:rgba(99,102,241,.55);color:var(--primary);box-shadow:none;
+}
+
+/* Cards */
+.card{
+  min-width:0;
+  background:var(--card);backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;margin-bottom:18px;box-shadow:var(--shadow);
+}
+.card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 14px;margin-bottom:16px}
+h2{font-size:1.02rem;font-weight:750;margin:0;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-bottom:18px}
+.grid2>.card{margin-bottom:0}
+
+/* Upload zone */
+.drop{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  border:1.5px dashed rgba(99,102,241,.4);border-radius:16px;padding:34px 18px;
+  text-align:center;color:var(--muted);cursor:pointer;
+  background:radial-gradient(600px 180px at 50% 0%, rgba(99,102,241,.10), transparent 70%),
+             linear-gradient(135deg,rgba(99,102,241,.03),rgba(6,182,212,.04));
+  transition:border-color .2s,background .2s,transform .2s,box-shadow .2s;
+}
+.drop::before{
+  content:"⬆";display:grid;place-items:center;width:48px;height:48px;border-radius:14px;margin-bottom:4px;
+  font-size:1.25rem;color:#fff;background:linear-gradient(135deg,#6366f1,#06b6d4);
+  box-shadow:0 10px 22px -8px rgba(99,102,241,.6);
+}
+.drop:hover,.drop.over{
+  border-color:var(--primary);color:var(--text);transform:translateY(-1px);
+  box-shadow:0 14px 30px -18px rgba(99,102,241,.6);
+}
+.drop strong{color:var(--text);font-size:1.02rem;font-weight:750}
+.drop span{font-size:.86rem}
+.samples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.samples>span{font-size:.8rem;color:var(--muted);font-weight:650;margin-right:2px}
+.chip{
+  font-size:.78rem;font-weight:600;padding:6px 12px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--line);color:var(--text);
+}
+.chip:hover{border-color:var(--primary-2);color:var(--primary-2);box-shadow:none}
+
+.status{margin-top:12px;font-size:.88rem;font-weight:600;color:var(--good)}
+.status:empty{display:none}
+.status.err{color:var(--bad)}
+.status.warn{color:var(--warn)}
+
+/* Column mapping panel */
+.map-panel{
+  margin-top:18px;padding:18px;border-radius:16px;
+  background:var(--surface);border:1px solid rgba(99,102,241,.3);
+  display:none;animation:fadeSlide .25s ease;
+}
+.map-panel.open{display:block}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.map-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:14px 0 16px;
+}
+.map-field{
+  background:var(--card-solid);border:1px solid var(--line);border-radius:13px;padding:12px 13px;
+}
+.map-field label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:.8rem;font-weight:750;margin-bottom:4px}
+.map-field small{display:block;color:var(--muted);font-size:.72rem;margin-bottom:8px}
+.map-field select{width:100%;padding:7px 9px;font-size:.82rem}
+.role-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.role-item{background:#6366f1}.role-value{background:#10b981}.role-qty{background:#06b6d4}
+.role-date{background:#f59e0b}.role-group{background:#ec4899}
+
+.badge{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;
+  font-size:.72rem;font-weight:700;white-space:nowrap;
+}
+.b-item{background:rgba(99,102,241,.14);color:#6366f1}
+.b-value{background:rgba(16,185,129,.14);color:#10b981}
+.b-qty{background:rgba(6,182,212,.14);color:#0891b2}
+.b-date{background:rgba(245,158,11,.16);color:#d97706}
+.b-group{background:rgba(236,72,153,.14);color:#db2777}
+.b-star{background:var(--good-bg);color:var(--good)}
+.b-steady{background:rgba(100,116,139,.14);color:var(--muted)}
+.b-avoid{background:var(--bad-bg);color:var(--bad)}
+.dup-alert{
+  padding:12px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);
+  font-size:.84rem;font-weight:650;margin-bottom:12px;display:none;
+}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin-bottom:18px}
+.kpi{
+  min-width:0;position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);
+}
+.kpi::after{
+  content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(circle,var(--kpi-c1,#6366f1),transparent 70%);opacity:.18;pointer-events:none;
+}
+.kpi:nth-child(2){--kpi-c1:#10b981}
+.kpi:nth-child(3){--kpi-c1:#ec4899}
+.kpi:nth-child(4){--kpi-c1:#f59e0b}
+.kpi-label{font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.kpi-val{
+  font-size:1.75rem;font-weight:800;margin:6px 0 2px;letter-spacing:-.03em;
+  background:linear-gradient(135deg,var(--text) 30%,var(--kpi-c1,#6366f1));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.kpi-sub{font-size:.78rem;color:var(--muted)}
+
+.insight-bar{
+  display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;
+  padding:13px 18px;border-radius:14px;margin-bottom:18px;
+  background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(6,182,212,.09),rgba(236,72,153,.08));
+  border:1px solid rgba(99,102,241,.22);font-size:.88rem;
+}
+
+/* Tables & lists */
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;border-radius:12px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:.88rem}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:750;
+  background:var(--surface);position:sticky;top:0;
+}
+th:first-child{border-top-left-radius:10px}
+th:last-child{border-top-right-radius:10px}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--primary)}
+tbody tr{transition:background .14s}
+tbody tr:last-child td{border-bottom:none}
+tbody tr.clickable{cursor:pointer}
+tbody tr.clickable:hover{background:rgba(99,102,241,.08)}
+
+.share-wrap{display:flex;align-items:center;gap:8px;min-width:120px}
+.share-bar{flex:1;height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+.share-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#6366f1,#06b6d4)}
+
+ol.rank-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+ol.rank-list li{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:11px 14px;border-radius:13px;background:var(--surface);border:1px solid var(--line);
+  cursor:pointer;transition:border-color .15s,transform .12s;min-width:0;
+}
+ol.rank-list li:hover{border-color:rgba(99,102,241,.55);transform:translateX(2px)}
+.rank-meta{font-size:.78rem;color:var(--muted)}
+
+.tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px;border-radius:13px;background:var(--surface);border:1px solid var(--line)}
+.tabs button{border-color:transparent;background:transparent;box-shadow:none}
+.tabs button:hover{transform:none;box-shadow:none}
+.tabs button.active-pill{background:var(--card-solid);color:var(--primary);box-shadow:0 2px 8px rgba(15,23,42,.08);border-color:transparent}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.toolbar input[type="text"]{flex:1 1 200px;min-width:0}
+.raw-chips{display:flex;flex-wrap:wrap;gap:5px;max-width:520px;white-space:normal}
+.raw-chip{
+  font-size:.74rem;padding:3px 8px;border-radius:7px;
+  background:var(--surface);border:1px solid var(--line);color:var(--text);
+}
+.raw-chip b{color:var(--muted);font-weight:600}
+
+.file-row{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+  padding:12px 14px;border-radius:13px;background:var(--surface);border:1px solid var(--line);
+  margin-bottom:8px;font-size:.88rem;
+}
+.empty-chart{
+  min-height:220px;display:grid;place-items:center;text-align:center;color:var(--muted);
+  border:1.5px dashed var(--line);border-radius:14px;padding:22px;font-size:.88rem;
+}
+canvas{max-height:320px;width:100% !important}
+
+/* Monthly Stock Planner & Suggestions */
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;align-items:end}
+.plan-field label{display:block;font-size:.74rem;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.plan-field input{width:100%}
+.plan-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.plan-pill{font-size:.8rem;font-weight:650;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.sugg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.sugg-card{
+  min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;
+  display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s;
+}
+.sugg-card:hover{border-color:rgba(99,102,241,.55);transform:translateY(-2px);box-shadow:0 14px 28px -18px rgba(99,102,241,.7)}
+.sugg-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.sugg-rec{
+  display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:700;
+  padding:5px 11px;border-radius:9px;background:rgba(99,102,241,.12);color:var(--primary);
+}
+.sugg-text{font-size:.84rem;color:var(--muted);margin:0}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:22px;right:22px;z-index:99;
+  padding:13px 18px;border-radius:13px;color:#fff;font-size:.86rem;font-weight:650;
+  background:linear-gradient(135deg,#0f172a,#1e293b);border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 16px 36px rgba(0,0,0,.35);
+  opacity:0;transform:translateY(12px);pointer-events:none;transition:all .25s ease;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* Responsive */
+@media (max-width:900px){
+  .topbar{position:static}
+}
+@media (max-width:760px){
+  body{padding:12px 10px 40px}
+  .topbar{flex-direction:column;align-items:stretch;gap:12px;padding:14px}
+  .controls{width:100%}
+  .controls select#fileFilter{flex:1 1 100%}
+  .controls .btn,.controls button{flex:1 1 calc(50% - 6px)}
+  .card{padding:16px;border-radius:16px}
+  .drop{padding:26px 14px}
+  .kpi-val{font-size:1.4rem}
+  input[type="text"],input[type="number"],select{font-size:16px}
+}
+@media (max-width:480px){
+  h1{font-size:1.25rem}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi{padding:14px}
+  .kpi-val{font-size:1.2rem}
+  .controls .btn,.controls button{flex:1 1 100%}
+  .tabs{width:100%}
+  .tabs button{flex:1 1 auto}
+  .toast{left:12px;right:12px;bottom:12px;text-align:center}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">📊</div>
+      <div>
+        <h1>Data Analyzer</h1>
+        <p class="sub" id="workspaceSub">Any Excel or CSV dataset — sales, attendance, marks, inventory, expenses · Stored in Supabase</p>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="badge b-item" id="userBadge" style="padding:7px 11px;font-size:.82rem">👤 Loading…</span>
+      <button type="button" class="small" id="changeTopicBtn" title="Switch working topic">🎯 Topic</button>
+      <select id="fileFilter" title="Filter dashboard by dataset">
+        <option value="all">All stored datasets</option>
+      </select>
+      <a class="btn" id="exportPdfBtn" href="/api/export/pdf">📄 PDF Report</a>
+      <a class="btn" id="exportDocxBtn" href="/api/export/docx">📝 Word Report</a>
+      <a class="btn" id="exportSummaryBtn" href="/api/export/summary">⬇ Summary CSV</a>
+      <a class="btn" id="exportRawBtn" href="/api/export/raw">⬇ Raw CSV</a>
+      <button id="themeBtn" title="Toggle dark/light theme">🌙 Theme</button>
+      <button type="button" class="small danger" id="logoutBtn" title="Sign out or switch account">Sign out</button>
+    </div>
+  </header>
+
+  <section class="card" id="topicSwitcherCard" style="display:none;padding:14px 18px">
+    <div class="toolbar" style="margin-bottom:8px">
+      <b>🎯 Change topic you work on:</b>
+      <input type="text" id="newTopicInput" placeholder="e.g. Sales & Retail, Marks, Pharmacy Stock…">
+      <button type="button" class="primary small" id="saveTopicBtn">Save Topic</button>
+      <button type="button" class="small" id="closeTopicBtn">Cancel</button>
+    </div>
+    <div class="samples" style="margin-top:0">
+      <span>Quick topics:</span>
+      <button type="button" class="chip" data-pick-topic="Sales & Retail">🛍️ Sales &amp; Retail</button>
+      <button type="button" class="chip" data-pick-topic="Inventory & Stock">📦 Inventory &amp; Stock</button>
+      <button type="button" class="chip" data-pick-topic="Student Marks">🎓 Student Marks</button>
+      <button type="button" class="chip" data-pick-topic="Attendance">📋 Attendance</button>
+      <button type="button" class="chip" data-pick-topic="Expenses & Finance">💳 Expenses</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <label class="drop" id="drop">
+      <input type="file" id="file" multiple hidden>
+      <strong>Tap or drop any Excel / CSV file here</strong>
+      <span>Single file → inspect &amp; map columns before upload · Multiple files → auto-detected directly</span>
+    </label>
+
+    <div class="samples">
+      <span>Try sample dataset:</span>
+      <button type="button" class="chip" data-sample="sales">🛍️ Sales</button>
+      <button type="button" class="chip" data-sample="marks">🎓 Student Marks</button>
+      <button type="button" class="chip" data-sample="attendance">📋 Attendance (no numbers)</button>
+      <button type="button" class="chip" data-sample="expenses">💳 Expenses</button>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <!-- Single-file column mapping & preview panel -->
+    <div id="mapPanel" class="map-panel">
+      <div class="card-head" style="margin-bottom:6px">
+        <div>
+          <h2 id="mapTitle">Column Mapping</h2>
+          <p class="sub" id="mapSub"></p>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" id="cancelMapBtn">Cancel</button>
+          <button type="button" class="primary" id="confirmUploadBtn">✓ Confirm &amp; Upload</button>
+        </div>
+      </div>
+
+      <div id="dupAlert" class="dup-alert">
+        ⚠️ This exact file is already stored. Uploading again will be skipped unless you choose to replace it.
+        <label style="display:flex;align-items:center;gap:8px;margin-top:6px;cursor:pointer;font-weight:700">
+          <input type="checkbox" id="replaceDupChk"> Replace existing file with this new column mapping
+        </label>
+      </div>
+
+      <div class="map-grid">
+        <div class="map-field">
+          <label><span><span class="role-dot role-item"></span> Item / Name</span><span class="badge b-item">Group by</span></label>
+          <small>Product, student, branch, category…</small>
+          <select id="map_item"></select>
+        </div>
+        <div class="map-field">
+          <label><span><span class="role-dot role-value"></span> Value</span><span class="badge b-value">Sum &amp; rank</span></label>
+          <small>Amount, sales, marks, price (or count 1)</small>
+          <select id="map_value"></select>
+        </div>
+        <div class="map-field">
+          <label><span><span class="role-dot role-qty"></span> Quantity</span><span class="badge b-qty">Optional</span></label>
+          <small>Units, hours, count, stock</small>
+          <select id="map_qty"></select>
+        </div>
+        <div class="map-field">
+          <label><span><span class="role-dot role-date"></span> Date</span><span class="badge b-date">Trend chart</span></label>
+          <small>Turns on the time-series trend</small>
+          <select id="map_date"></select>
+        </div>
+        <div class="map-field">
+          <label><span><span class="role-dot role-group"></span> Group / ID</span><span class="badge b-group">Optional</span></label>
+          <small>Invoice, roll no, class, department</small>
+          <select id="map_group"></select>
+        </div>
+      </div>
+
+      <div class="sub" style="margin-bottom:6px;font-weight:600">Preview (first rows — nothing is dropped, all columns stay in <code>raw</code>):</div>
+      <div class="scroll"><table id="previewTable"></table></div>
+    </div>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+  <div id="insightBar" class="insight-bar" style="display:none"></div>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="card-head"><h2>🏆 Value by item (top 10)</h2></div>
+      <div id="barWrap"><canvas id="barChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>🍩 Distribution share</h2></div>
+      <div id="pieWrap"><canvas id="pieChart"></canvas></div>
+    </div>
+  </section>
+
+  <section class="card" id="trendCard">
+    <div class="card-head">
+      <h2>📈 Trend over time</h2>
+      <div class="tabs" id="trendToggle" style="display:none">
+        <button type="button" class="small active-pill" data-grain="daily">Daily</button>
+        <button type="button" class="small" data-grain="monthly">Monthly</button>
+      </div>
+    </div>
+    <div id="lineWrap"><canvas id="lineChart"></canvas></div>
+  </section>
+
+  <section class="card" id="groupCard" style="display:none">
+    <div class="card-head"><h2>🗂️ Top groups / IDs</h2></div>
+    <canvas id="groupChart"></canvas>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="card-head"><h2 id="bestTitle">🔥 Top performers</h2><span class="badge b-star" id="starBadge">0</span></div>
+      <ol class="rank-list" id="best"></ol>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2 id="avoidTitle">⚠️ Avoid (low performers)</h2><span class="badge b-avoid" id="avoidBadge">0</span></div>
+      <ol class="rank-list" id="avoid"></ol>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div class="tabs">
+        <button type="button" class="active-pill" id="tabSummary">📋 All Items</button>
+        <button type="button" id="tabSuggestions">💡 Product Suggestions</button>
+        <button type="button" id="tabRaw">🔍 Raw Rows Inspector</button>
+      </div>
+      <span class="sub" id="explorerHint">Click any item row to inspect its untouched raw records</span>
+    </div>
+
+    <!-- Summary view -->
+    <div id="summaryView">
+      <div class="toolbar">
+        <input type="text" id="itemSearch" placeholder="Search items…">
+        <button type="button" class="small active-pill" data-st="all">All</button>
+        <button type="button" class="small" data-st="star">⭐ Top</button>
+        <button type="button" class="small" data-st="steady">Steady</button>
+        <button type="button" class="small" data-st="avoid">⚠️ Avoid</button>
+      </div>
+      <div class="scroll"><table id="table"></table></div>
+    </div>
+
+    <!-- Product analysis & suggestions view -->
+    <div id="suggestionsView" style="display:none">
+      <div class="toolbar">
+        <input type="text" id="suggSearch" placeholder="Filter product suggestions…">
+      </div>
+      <div class="sugg-grid" id="suggGrid"></div>
+    </div>
+
+    <!-- Raw rows inspector view -->
+    <div id="rawView" style="display:none">
+      <div class="toolbar">
+        <input type="text" id="rawSearch" placeholder="Search raw columns, item, or group…">
+        <span id="rawFilterTag" class="badge b-item" style="display:none"></span>
+        <button type="button" class="small" id="clearRawFilter" style="display:none">Clear item filter</button>
+        <span class="sub" id="rawCount" style="margin-left:auto"></span>
+      </div>
+      <div class="scroll"><table id="rawTable"></table></div>
+      <div class="toolbar" style="margin-top:12px;margin-bottom:0;justify-content:flex-end">
+        <button type="button" class="small" id="rawPrev">← Prev</button>
+        <button type="button" class="small" id="rawNext">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>🗄️ Stored files</h2>
+      <button class="danger small" id="clearAll">Delete all stored data</button>
+    </div>
+    <div id="files"></div>
+    <p class="sub" style="margin-top:10px">Re-uploading an identical file is skipped automatically. Delete the old file first if you want to re-import it with a different column mapping.</p>
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+
+const PALETTE = ['#6366f1','#06b6d4','#ec4899','#10b981','#f59e0b','#8b5cf6','#3b82f6','#14b8a6','#f97316'];
+const charts = {};
+let lastAnalysis = null;
+let pendingFile = null;
+let inspectInfo = null;
+let trendGrain = 'daily';
+let statusFilter = 'all';
+let sortState = { key: 'value', dir: -1 };
+let rawState = { item: '', q: '', offset: 0, limit: 50, total: 0 };
+
+/* Theme */
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('da_theme', theme);
+  $('themeBtn').textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+  if (lastAnalysis) renderCharts(lastAnalysis);
+}
+const savedTheme = localStorage.getItem('da_theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+applyTheme(savedTheme);
+$('themeBtn').addEventListener('click', () => {
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+});
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function setStatus(msg, cls = '') {
+  const s = $('status');
+  s.textContent = msg;
+  s.className = 'status' + (cls ? ' ' + cls : '');
+}
+
+function chart(id, cfg) {
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart($(id), cfg);
+}
+
+function currentPlanParams() {
+  const params = new URLSearchParams();
+  const v = $('fileFilter').value;
+  if (v && v !== 'all') params.set('file_id', v);
+  return params.toString();
+}
+
+function currentFileParam() {
+  const v = $('fileFilter').value;
+  return v && v !== 'all' ? `file_id=${encodeURIComponent(v)}` : '';
+}
+
+function updateExportLinks() {
+  const p = currentPlanParams();
+  const q = p ? '?' + p : '';
+  const rawP = currentFileParam();
+  $('exportPdfBtn').href = '/api/export/pdf' + q;
+  $('exportDocxBtn').href = '/api/export/docx' + q;
+  $('exportSummaryBtn').href = '/api/export/summary' + q;
+  $('exportRawBtn').href = '/api/export/raw' + (rawP ? '?' + rawP : '');
+}
+
+/* File handling: 1 file -> inspect + mapping panel; multiple -> direct auto-detect upload */
+async function handleFileSelection(fileList) {
+  const files = [...fileList];
+  if (!files.length) return;
+  const bad = files.find(f => !/\.(xlsx|xls|csv)$/i.test(f.name || ''));
+  if (bad) {
+    setStatus(`Unsupported file "${bad.name}". Please choose an Excel (.xlsx, .xls) or .csv file.`, 'err');
+    return;
+  }
+  const isLocal = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+  if (!isLocal) {
+    const tooBig = files.find(f => f.size > 4.3 * 1024 * 1024);
+    if (tooBig) {
+      setStatus(`${tooBig.name} is ${(tooBig.size / (1024 * 1024)).toFixed(1)} MB — exceeds Vercel's ~4.5 MB upload limit. Split the file or upload locally.`, 'err');
+      return;
+    }
+  }
+  if (files.length === 1) {
+    await inspectSingleFile(files[0]);
+  } else {
+    closeMappingPanel();
+    await uploadFiles(files, null);
+  }
+}
+
+async function inspectSingleFile(file) {
+  pendingFile = file;
+  setStatus(`Inspecting ${file.name}…`);
+  const fd = new FormData();
+  fd.append('file', file);
+  try {
+    const res = await fetch('/api/inspect', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok) {
+      setStatus(data.error || 'Could not inspect file', 'err');
+      pendingFile = null;
+      return;
+    }
+    inspectInfo = data;
+    openMappingPanel(data);
+    setStatus('');
+  } catch (e) {
+    setStatus('Inspect failed: ' + e.message, 'err');
+    pendingFile = null;
+  }
+}
+
+function openMappingPanel(info) {
+  $('mapTitle').textContent = `Column Mapping — ${info.filename}`;
+  const sheetInfo = info.sheets.length > 1 ? `${info.sheets.length} sheets (showing "${info.primary_sheet}")` : `Sheet: ${info.primary_sheet}`;
+  $('mapSub').textContent = `${info.total_rows.toLocaleString()} non-empty rows · ${info.columns.length} columns · ${sheetInfo}`;
+  $('dupAlert').style.display = info.already_exists ? 'block' : 'none';
+  $('replaceDupChk').checked = false;
+
+  const roles = ['item', 'value', 'qty', 'date', 'group'];
+  const kindMap = Object.fromEntries((info.column_stats || []).map(c => [c.name, c.kind]));
+
+  roles.forEach(role => {
+    const sel = $('map_' + role);
+    const noneLabel = role === 'value' ? '(None — count each row as 1)' : role === 'item' ? '(None — store as "(unlabeled)")' : '(None)';
+    sel.innerHTML = `<option value="">${esc(noneLabel)}</option>` +
+      info.columns.map(col => `<option value="${esc(col)}">${esc(col)} [${esc(kindMap[col] || 'text')}]</option>`).join('');
+    sel.value = info.detected[role] || '';
+    sel.onchange = renderPreviewTable;
+  });
+
+  renderPreviewTable();
+  $('mapPanel').classList.add('open');
+}
+
+function getSelectedMapping() {
+  return {
+    item: $('map_item').value || null,
+    value: $('map_value').value || null,
+    qty: $('map_qty').value || null,
+    date: $('map_date').value || null,
+    group: $('map_group').value || null,
+  };
+}
+
+function renderPreviewTable() {
+  if (!inspectInfo) return;
+  const map = getSelectedMapping();
+  const roleByCol = {};
+  const labels = { item: ['Item', 'b-item'], value: ['Value', 'b-value'], qty: ['Qty', 'b-qty'], date: ['Date', 'b-date'], group: ['Group', 'b-group'] };
+  Object.entries(map).forEach(([r, c]) => {
+    if (c) (roleByCol[c] ||= []).push(labels[r]);
+  });
+
+  const cols = inspectInfo.columns;
+  const head = '<thead><tr>' + cols.map(c => {
+    const badges = (roleByCol[c] || []).map(([txt, cls]) => `<span class="badge ${cls}">${txt}</span>`).join(' ');
+    return `<th>${esc(c)} ${badges}</th>`;
+  }).join('') + '</tr></thead>';
+
+  const rows = (inspectInfo.sample_rows || []).map(r =>
+    '<tr>' + cols.map(c => `<td>${esc(r[c] ?? '')}</td>`).join('') + '</tr>'
+  ).join('') || `<tr><td colspan="${cols.length}">No sample rows</td></tr>`;
+
+  $('previewTable').innerHTML = head + '<tbody>' + rows + '</tbody>';
+}
+
+function closeMappingPanel() {
+  pendingFile = null;
+  inspectInfo = null;
+  $('replaceDupChk').checked = false;
+  $('mapPanel').classList.remove('open');
+}
+
+$('cancelMapBtn').addEventListener('click', closeMappingPanel);
+$('confirmUploadBtn').addEventListener('click', async () => {
+  if (!pendingFile) return;
+  const file = pendingFile;
+  const mapping = getSelectedMapping();
+  const replace = $('replaceDupChk').checked;
+  closeMappingPanel();
+  await uploadFiles([file], mapping, replace);
+});
+
+async function uploadFiles(files, mapping, replace = false) {
+  const fd = new FormData();
+  files.forEach(f => fd.append('files', f));
+  if (mapping) fd.append('mapping', JSON.stringify(mapping));
+  if (replace) fd.append('replace', '1');
+  setStatus('Uploading & processing…');
+  try {
+    const res = await fetch('/api/upload', { method: 'POST', body: fd });
+    if (res.status === 413) {
+      setStatus('File too large (max ~4.5 MB on Vercel, 25 MB locally). Split the spreadsheet or upload via local server.', 'err');
+      return;
+    }
+    const out = await res.json().catch(() => null);
+    if (!res.ok || !Array.isArray(out)) {
+      setStatus((out && out.error) || `Upload failed (${res.status})`, 'err');
+      return;
+    }
+    const hasErr = out.some(r => r.status === 'error');
+    const allSkipped = out.every(r => r.status === 'skipped');
+    const anyReplaced = out.some(r => r.status === 'replaced');
+    setStatus(
+      out.map(r => `${r.file}: ${r.status}${r.rows ? ` (${r.rows} rows)` : ''}${r.message ? ` – ${r.message}` : ''}`).join(' · '),
+      hasErr ? 'err' : (allSkipped ? 'warn' : '')
+    );
+    if (!hasErr && !allSkipped) toast(anyReplaced ? 'Dataset replaced & analyzed!' : 'Dataset uploaded & analyzed!');
+  } catch (e) {
+    setStatus('Upload failed: ' + e.message, 'err');
+  }
+  await load();
+}
+
+/* Sample datasets */
+const SAMPLES = {
+  sales: {
+    name: 'sample-sales.csv',
+    csv: `Date,Invoice,Product,Qty,Amount\n2026-10-01,INV-101,Wireless Mouse,4,120\n2026-10-01,INV-101,USB-C Hub,2,90\n2026-10-02,INV-102,Mechanical Keyboard,3,360\n2026-10-03,INV-103,Monitor Stand,5,225\n2026-10-04,INV-104,Webcam HD,1,45\n2026-10-05,INV-105,Mouse Pad,2,18\n2026-10-06,INV-106,Mechanical Keyboard,2,240\n2026-10-07,INV-107,Laptop Sleeve,1,15\n`
+  },
+  marks: {
+    name: 'sample-student-marks.csv',
+    csv: `Exam_Date,Roll_No,Student_Name,Subject,Marks\n2026-11-10,R01,Aarav Sharma,Math,94\n2026-11-10,R02,Diya Patel,Math,88\n2026-11-10,R03,Kabir Khan,Math,41\n2026-11-12,R01,Aarav Sharma,Science,91\n2026-11-12,R02,Diya Patel,Science,85\n2026-11-12,R03,Kabir Khan,Science,18\n2026-11-14,R04,Meera Nair,Math,76\n2026-11-14,R04,Meera Nair,Science,79\n`
+  },
+  attendance: {
+    name: 'sample-attendance.csv',
+    csv: `Date,Department,Employee,Status\n2026-11-01,Engineering,Riya Verma,Present\n2026-11-02,Engineering,Riya Verma,Present\n2026-11-03,Engineering,Riya Verma,Present\n2026-11-01,Design,Arjun Mehta,Present\n2026-11-02,Design,Arjun Mehta,Present\n2026-11-01,Operations,Neha Gupta,Present\n`
+  },
+  expenses: {
+    name: 'sample-expenses.csv',
+    csv: `Paid_Date,Category,Item,Cost\n2026-09-02,Cloud,AWS Hosting,420\n2026-09-05,Software,Figma Seats,90\n2026-09-10,Travel,Client Flight,310\n2026-09-15,Supplies,Office Coffee,28\n2026-09-20,Cloud,Supabase Pro,25\n2026-09-25,Marketing,Search Ads,540\n`
+  }
+};
+
+document.querySelectorAll('[data-sample]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const s = SAMPLES[btn.dataset.sample];
+    const file = new File([s.csv], s.name, { type: 'text/csv' });
+    handleFileSelection([file]);
+  });
+});
+
+/* Load dashboard data */
+let dbStorageLabel = 'Supabase';
+
+function formatDialectLabel(d) {
+  if (!d) return '';
+  if (d === 'postgresql') return 'Supabase';
+  if (d === 'mysql') return 'MySQL Workbench';
+  if (d === 'sqlite') return 'SQLite';
+  return d;
+}
+
+async function refreshDbLabel() {
+  try {
+    const res = await fetch('/api/db-status', { credentials: 'same-origin' });
+    if (!res.ok) return;
+    const st = await res.json();
+    const parts = [];
+    if (st.primary?.dialect) parts.push(formatDialectLabel(st.primary.dialect));
+    if (st.secondary?.configured && st.secondary?.ok && st.secondary?.dialect) {
+      parts.push(formatDialectLabel(st.secondary.dialect));
+    }
+    if (parts.length) dbStorageLabel = [...new Set(parts)].join(' + ');
+  } catch {}
+}
+
+async function apiJson(url, opts = {}) {
+  const res = await fetch(url, { credentials: 'same-origin', ...opts });
+  if (res.status === 401) {
+    location.href = '/login';
+    throw new Error('Authentication required');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+
+async function load() {
+  updateExportLinks();
+  const q = currentPlanParams();
+  let dash;
+  try {
+    dash = await apiJson('/api/dashboard?' + q);
+  } catch (e) {
+    setStatus('Database or server unavailable: ' + e.message, 'err');
+    return;
+  }
+  const me = dash.me || {};
+  const a = dash.analysis || {};
+  const files = dash.files || [];
+  if (!me.authenticated) {
+    location.href = '/login';
+    return;
+  }
+  if (dash.db?.primary_dialect) {
+    dbStorageLabel = formatDialectLabel(dash.db.primary_dialect);
+    if (dash.db.secondary_configured) refreshDbLabel();
+  }
+  const activeTopic = me.topic || 'General Analytics';
+  const guestNote = me.guest ? ' · Guest session (browser-only)' : '';
+  $('userBadge').textContent = `${me.guest ? '🚀 Guest' : '👤 ' + me.username} · 🎯 ${activeTopic}`;
+  $('workspaceSub').textContent = `Topic: ${activeTopic} · Stored in ${dbStorageLabel}${guestNote}`;
+  $('newTopicInput').value = activeTopic;
+
+  lastAnalysis = a;
+  syncFileFilter(files);
+  renderAnalysis(a);
+  renderFiles(files);
+  if ($('rawView').style.display !== 'none') loadRawRows();
+}
+
+function syncFileFilter(files) {
+  const sel = $('fileFilter');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="all">All datasets (current topic)</option>' +
+    files.map(f => `<option value="${f.id}">${esc(f.filename)}${f.topic ? ` [${esc(f.topic)}]` : ''} (${f.rows} rows)</option>`).join('');
+  sel.value = [...sel.options].some(o => o.value === prev) ? prev : 'all';
+  updateExportLinks();
+}
+
+function renderAnalysis(a) {
+  const sc = a.status_counts || { star: 0, steady: 0, avoid: 0 };
+  const prof = a.profile || { mode: 'sales', agg: 'sum', show_planner: true };
+  const isAvg = prof.agg === 'avg';
+  $('kpis').innerHTML = [
+    ['Rows Stored', fmt(a.rows_stored), `${a.files} file(s) active`],
+    ['Unique Items', fmt(a.items.length), `⭐ ${sc.star} top · ● ${sc.steady} steady · ⚠️ ${sc.avoid} attention`],
+    [prof.total_kpi_label || 'Total Value', fmt(a.total_value), `Avg ${fmt(a.avg_value)} · Median ${fmt(a.median_value)}`],
+    ['Total Qty / Count', fmt(a.total_units), isAvg ? `Range ${fmt(a.min_value)} – ${fmt(a.max_value)}` : `Top 3 items = ${a.top3_share_pct}% of value`],
+  ].map(([l, v, sub]) => `
+    <div class="kpi">
+      <div class="kpi-label">${esc(l)}</div>
+      <div class="kpi-val">${esc(v)}</div>
+      <div class="kpi-sub">${esc(sub)}</div>
+    </div>
+  `).join('');
+
+  if (a.items.length) {
+    const leader = a.items[0];
+    $('insightBar').style.display = 'flex';
+    $('insightBar').innerHTML = `
+      <span>💡 <b>Insight:</b> <b>${esc(leader.name)}</b> leads with ${isAvg ? `avg <b>${fmt(leader.value)}</b>` : `<b>${fmt(leader.value)}</b> (${leader.share_pct}% share)`}. Range across items: ${fmt(a.min_value)} – ${fmt(a.max_value)}.</span>
+      <span>${sc.avoid ? `⚠️ <b>${sc.avoid}</b> item(s) need attention.` : '✅ No low-performing outliers detected.'}</span>
+    `;
+  } else {
+    $('insightBar').style.display = 'none';
+  }
+
+  $('tabSuggestions').textContent = prof.suggestions_tab || '💡 Insights';
+  $('bestTitle').textContent = prof.top_title || '🔥 Top performers';
+  $('avoidTitle').textContent = prof.low_title || '⚠️ Low performers';
+  $('suggSearch').placeholder = prof.show_planner ? 'Filter product suggestions…' : 'Filter insights…';
+
+  renderCharts(a);
+
+  $('starBadge').textContent = sc.star;
+  $('avoidBadge').textContent = sc.avoid;
+  const li = p => `
+    <li data-item="${esc(p.name)}">
+      <div>
+        <b>${esc(p.name)}</b>
+        <div class="rank-meta">${prof.show_planner
+          ? `pace ${fmt(p.monthly_qty)}/mo → rec <b>${fmt(p.recommended_qty)}/mo</b> · ${p.share_pct}% share`
+          : `${fmt(p.entries)} ${esc((prof.entries_label || 'entries').toLowerCase())} · ${p.share_pct}% share`
+        }</div>
+      </div>
+      <b>${fmt(p.value)}</b>
+    </li>`;
+  $('best').innerHTML = a.items.slice(0, 5).map(li).join('') || '<li style="cursor:default">No data yet</li>';
+  $('avoid').innerHTML = a.items.filter(p => p.status === 'avoid').map(li).join('') || '<li style="cursor:default">Nothing to avoid 🎉</li>';
+
+  renderItemsTable();
+  renderSuggestions();
+}
+
+function renderCharts(a) {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.07)';
+  const tickColor = isDark ? '#94a3b8' : '#64748b';
+  Chart.defaults.color = tickColor;
+
+  if (!a.items.length) {
+    ['barChart','pieChart','lineChart','groupChart'].forEach(id => { if (charts[id]) charts[id].destroy(); });
+    $('barWrap').innerHTML = '<div class="empty-chart">Upload a dataset to see top items</div>';
+    $('pieWrap').innerHTML = '<div class="empty-chart">Upload a dataset to see share breakdown</div>';
+    $('lineWrap').innerHTML = '<div class="empty-chart">Map a Date column when uploading to turn on the trend chart</div>';
+    $('trendToggle').style.display = 'none';
+    $('groupCard').style.display = 'none';
+    return;
+  }
+
+  if (!$('barChart')) $('barWrap').innerHTML = '<canvas id="barChart"></canvas>';
+  if (!$('pieChart')) $('pieWrap').innerHTML = '<canvas id="pieChart"></canvas>';
+
+  const top = a.items.slice(0, 10);
+  chart('barChart', {
+    type: 'bar',
+    data: {
+      labels: top.map(p => p.name),
+      datasets: [{
+        label: 'Value',
+        data: top.map(p => p.value),
+        backgroundColor: top.map((_, i) => PALETTE[i % PALETTE.length]),
+        borderRadius: 8,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { x: { grid: { display: false } }, y: { grid: { color: gridColor } } }
+    }
+  });
+
+  // Group tail items into "Others" beyond top 7 for clean doughnut readability
+  const topSlice = a.items.slice(0, 7);
+  const restSum = a.items.slice(7).reduce((acc, p) => acc + Math.max(0, p.value), 0);
+  const pieLabels = topSlice.map(p => p.name).concat(restSum > 0 ? ['Others'] : []);
+  const pieData = topSlice.map(p => Math.max(0, p.value)).concat(restSum > 0 ? [Math.round(restSum * 100) / 100] : []);
+  chart('pieChart', {
+    type: 'doughnut',
+    data: {
+      labels: pieLabels,
+      datasets: [{ data: pieData, backgroundColor: PALETTE, borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: { cutout: '62%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } } }
+  });
+
+  if (a.has_dates) {
+    $('trendToggle').style.display = 'flex';
+    if (!$('lineChart')) $('lineWrap').innerHTML = '<canvas id="lineChart"></canvas>';
+    const series = trendGrain === 'monthly' ? a.monthly : a.daily;
+    const ctx = $('lineChart').getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 260);
+    grad.addColorStop(0, 'rgba(6,182,212,0.38)');
+    grad.addColorStop(1, 'rgba(6,182,212,0.0)');
+    chart('lineChart', {
+      type: 'line',
+      data: {
+        labels: series.map(d => trendGrain === 'monthly' ? d.month : d.date),
+        datasets: [{
+          label: 'Value',
+          data: series.map(d => d.value),
+          borderColor: '#06b6d4',
+          backgroundColor: grad,
+          fill: true,
+          tension: 0.35,
+          pointRadius: series.length > 40 ? 1 : 4,
+          pointBackgroundColor: '#6366f1',
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: { x: { grid: { display: false } }, y: { grid: { color: gridColor } } }
+      }
+    });
+  } else {
+    $('trendToggle').style.display = 'none';
+    if (charts.lineChart) charts.lineChart.destroy();
+    $('lineWrap').innerHTML = '<div class="empty-chart">📅 No Date column mapped in this scope — map a Date column on upload to activate the trend chart.</div>';
+  }
+
+  if (a.has_groups && a.groups.length) {
+    $('groupCard').style.display = 'block';
+    chart('groupChart', {
+      type: 'bar',
+      data: {
+        labels: a.groups.map(g => g.name),
+        datasets: [{
+          label: 'Value',
+          data: a.groups.map(g => g.value),
+          backgroundColor: '#ec4899',
+          borderRadius: 6,
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: { x: { grid: { color: gridColor } }, y: { grid: { display: false } } }
+      }
+    });
+  } else {
+    $('groupCard').style.display = 'none';
+  }
+}
+
+/* Items table with search, status filter, and sorting */
+function renderItemsTable() {
+  if (!lastAnalysis) return;
+  const q = $('itemSearch').value.trim().toLowerCase();
+  let rows = lastAnalysis.items.filter(p => {
+    if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+    if (q && !p.name.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  rows.sort((a, b) => {
+    const av = a[sortState.key], bv = b[sortState.key];
+    if (typeof av === 'string') return av.localeCompare(bv) * sortState.dir;
+    return ((av || 0) - (bv || 0)) * sortState.dir;
+  });
+
+  const badge = {
+    star: '<span class="badge b-star">⭐ Top</span>',
+    steady: '<span class="badge b-steady">Steady</span>',
+    avoid: '<span class="badge b-avoid">⚠️ Avoid</span>',
+  };
+  const arrow = k => sortState.key === k ? (sortState.dir === -1 ? ' ↓' : ' ↑') : '';
+
+  const prof = lastAnalysis.profile || { show_planner: true, item_label: 'Item', entries_label: 'Entries', value_label: 'Value' };
+  const showPlan = Boolean(prof.show_planner);
+
+  $('table').innerHTML = `
+    <thead><tr>
+      <th>#</th>
+      <th class="sortable" data-sort="name">${esc(prof.item_label || 'Item')}${arrow('name')}</th>
+      <th class="sortable" data-sort="entries">${esc(prof.entries_label || 'Entries')}${arrow('entries')}</th>
+      <th class="sortable" data-sort="qty">Qty${arrow('qty')}</th>
+      ${showPlan ? `<th class="sortable" data-sort="recommended_qty">Rec / Mo${arrow('recommended_qty')}</th>` : ''}
+      <th class="sortable" data-sort="value">${esc(prof.value_label || 'Value')}${arrow('value')}</th>
+      <th class="sortable" data-sort="share_pct">Share %${arrow('share_pct')}</th>
+      <th>Status</th>
+      <th>${showPlan ? 'Suggestion' : 'Insight'}</th>
+    </tr></thead>
+    <tbody>
+      ${rows.map((p, i) => `
+        <tr class="clickable" data-item="${esc(p.name)}" title="Click to inspect raw rows">
+          <td>${i + 1}</td>
+          <td><b>${esc(p.name)}</b></td>
+          <td>${fmt(p.entries)}</td>
+          <td>${fmt(p.qty)}</td>
+          ${showPlan ? `<td><span class="badge b-item">${fmt(p.recommended_qty)}/mo</span></td>` : ''}
+          <td><b>${fmt(p.value)}</b></td>
+          <td>
+            <div class="share-wrap">
+              <div class="share-bar"><div class="share-fill" style="width:${Math.min(100, Math.max(0, p.share_pct))}%"></div></div>
+              <span>${p.share_pct}%</span>
+            </div>
+          </td>
+          <td>${badge[p.status] || ''}</td>
+          <td style="white-space:normal;min-width:240px;font-size:.8rem;color:var(--muted)">${esc(p.suggestion)}</td>
+        </tr>`).join('') || `<tr><td colspan="${showPlan ? 9 : 8}" style="color:var(--muted)">No matching items</td></tr>`}
+    </tbody>`;
+}
+
+function renderSuggestions() {
+  if (!lastAnalysis) return;
+  const prof = lastAnalysis.profile || { show_planner: true, rec_prefix: '📊 Tier' };
+  const showPlan = Boolean(prof.show_planner);
+  const q = $('suggSearch').value.trim().toLowerCase();
+  const rows = lastAnalysis.items.filter(p => !q || p.name.toLowerCase().includes(q) || (p.suggestion || '').toLowerCase().includes(q));
+  const badge = showPlan
+    ? {
+        star: '<span class="badge b-star">🔥 High Demand</span>',
+        steady: '<span class="badge b-steady">● Steady Mover</span>',
+        avoid: '<span class="badge b-avoid">🐢 Low Sale (Lean)</span>',
+      }
+    : {
+        star: '<span class="badge b-star">⭐ Top</span>',
+        steady: '<span class="badge b-steady">● Steady</span>',
+        avoid: '<span class="badge b-avoid">⚠️ Attention</span>',
+      };
+  $('suggGrid').innerHTML = rows.map(p => `
+    <div class="sugg-card" data-item="${esc(p.name)}">
+      <div class="sugg-top">
+        <div>
+          <b>${esc(p.name)}</b>
+          <div class="rank-meta">${esc(prof.value_label || 'Value')}: ${fmt(p.value)} · ${showPlan ? `Current pace: ${fmt(p.monthly_qty)}/mo` : `${fmt(p.entries)} ${esc((prof.entries_label || 'entries').toLowerCase())}`}</div>
+        </div>
+        ${badge[p.status] || ''}
+      </div>
+      <div>
+        <span class="sugg-rec">${showPlan
+          ? `📦 Recommended: ${fmt(p.recommended_qty)} units / month`
+          : `${esc(prof.rec_prefix || '📊 Tier')}: ${esc(p.tier_label || p.status)}`
+        }</span>
+      </div>
+      <p class="sugg-text">${esc(p.suggestion)}</p>
+    </div>
+  `).join('') || '<p class="sub">No insights yet — upload a dataset first.</p>';
+}
+
+/* Raw rows inspector */
+async function loadRawRows() {
+  const params = new URLSearchParams();
+  const fid = $('fileFilter').value;
+  if (fid && fid !== 'all') params.set('file_id', fid);
+  if (rawState.item) params.set('item', rawState.item);
+  if (rawState.q) params.set('q', rawState.q);
+  params.set('limit', rawState.limit);
+  params.set('offset', rawState.offset);
+
+  const data = await fetch('/api/rows?' + params.toString()).then(r => r.json());
+  rawState.total = data.total;
+  const start = data.total ? rawState.offset + 1 : 0;
+  const end = Math.min(rawState.offset + data.rows.length, data.total);
+  $('rawCount').textContent = `Showing ${start}–${end} of ${data.total.toLocaleString()} raw rows`;
+  $('rawPrev').disabled = rawState.offset <= 0;
+  $('rawNext').disabled = rawState.offset + rawState.limit >= data.total;
+
+  $('rawFilterTag').style.display = rawState.item ? 'inline-flex' : 'none';
+  $('rawFilterTag').textContent = `Item: ${rawState.item}`;
+  $('clearRawFilter').style.display = rawState.item ? 'inline-flex' : 'none';
+
+  $('rawTable').innerHTML = `
+    <thead><tr><th>File / Row</th><th>Item</th><th>Value</th><th>Qty</th><th>Date</th><th>Group</th><th>Original Columns (raw)</th></tr></thead>
+    <tbody>
+      ${data.rows.map(r => {
+        const chips = Object.entries(r.raw || {}).map(([k, v]) =>
+          `<span class="raw-chip"><b>${esc(k)}:</b> ${esc(v)}</span>`
+        ).join('');
+        return `<tr>
+          <td><b>${esc(r.filename)}</b><div class="rank-meta">${esc(r.sheet)} · row ${esc(r.row_number)}</div></td>
+          <td><b>${esc(r.item)}</b></td>
+          <td>${fmt(r.value)}</td>
+          <td>${fmt(r.qty)}</td>
+          <td>${esc(r.date || '—')}</td>
+          <td>${esc(r.group || '—')}</td>
+          <td><div class="raw-chips">${chips}</div></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="7" style="color:var(--muted)">No matching rows</td></tr>'}
+    </tbody>`;
+}
+
+function openRawForItem(itemName) {
+  rawState.item = itemName;
+  rawState.offset = 0;
+  switchExplorerTab('raw');
+  loadRawRows();
+}
+
+function switchExplorerTab(tab) {
+  $('tabSummary').classList.toggle('active-pill', tab === 'summary');
+  $('tabSuggestions').classList.toggle('active-pill', tab === 'suggestions');
+  $('tabRaw').classList.toggle('active-pill', tab === 'raw');
+  $('summaryView').style.display = tab === 'summary' ? 'block' : 'none';
+  $('suggestionsView').style.display = tab === 'suggestions' ? 'block' : 'none';
+  $('rawView').style.display = tab === 'raw' ? 'block' : 'none';
+  if (tab === 'raw') loadRawRows();
+}
+
+/* Files list */
+function renderFiles(list) {
+  $('files').innerHTML = list.map(f => `
+    <div class="file-row">
+      <div>
+        <b>${esc(f.filename)}</b>
+        ${f.topic ? `<span class="badge b-group">${esc(f.topic)}</span>` : ''}
+        <span class="rank-meta"> · ${f.rows.toLocaleString()} rows · ${new Date(f.uploaded_at).toLocaleString()}</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="small" data-scope="${f.id}">Filter view</button>
+        <button type="button" class="small danger" data-id="${f.id}">Delete</button>
+      </div>
+    </div>
+  `).join('') || '<p class="sub">No files stored yet.</p>';
+}
+
+/* Two-click confirm pattern */
+function armable(btn, action) {
+  if (!btn.dataset.armed) {
+    btn.dataset.armed = '1';
+    btn._origText = btn.textContent;
+    btn.textContent = 'Click again to confirm';
+    setTimeout(() => {
+      if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = btn._origText; }
+    }, 4000);
+    return;
+  }
+  delete btn.dataset.armed;
+  action();
+}
+
+/* Events */
+$('changeTopicBtn').addEventListener('click', () => {
+  const card = $('topicSwitcherCard');
+  card.style.display = card.style.display === 'none' ? 'block' : 'none';
+});
+$('closeTopicBtn').addEventListener('click', () => { $('topicSwitcherCard').style.display = 'none'; });
+$('saveTopicBtn').addEventListener('click', async () => {
+  const topic = $('newTopicInput').value.trim() || 'General Analytics';
+  const res = await fetch('/api/auth/topic', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ topic }),
+  });
+  if (res.ok) {
+    $('topicSwitcherCard').style.display = 'none';
+    toast(`Topic switched to ${topic}`);
+    load();
+  }
+});
+document.querySelectorAll('[data-pick-topic]').forEach(btn => {
+  btn.addEventListener('click', () => { $('newTopicInput').value = btn.dataset.pickTopic; });
+});
+$('logoutBtn').addEventListener('click', async () => {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  location.href = '/login';
+});
+
+$('fileFilter').addEventListener('change', load);
+$('tabSummary').addEventListener('click', () => switchExplorerTab('summary'));
+$('tabSuggestions').addEventListener('click', () => switchExplorerTab('suggestions'));
+$('tabRaw').addEventListener('click', () => switchExplorerTab('raw'));
+$('suggSearch').addEventListener('input', renderSuggestions);
+$('suggGrid').addEventListener('click', e => {
+  const card = e.target.closest('.sugg-card[data-item]');
+  if (card) openRawForItem(card.dataset.item);
+});
+
+$('itemSearch').addEventListener('input', renderItemsTable);
+document.querySelectorAll('[data-st]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    statusFilter = btn.dataset.st;
+    document.querySelectorAll('[data-st]').forEach(b => b.classList.toggle('active-pill', b === btn));
+    renderItemsTable();
+  });
+});
+
+$('table').addEventListener('click', e => {
+  const th = e.target.closest('th[data-sort]');
+  if (th) {
+    const k = th.dataset.sort;
+    sortState = { key: k, dir: sortState.key === k ? -sortState.dir : -1 };
+    renderItemsTable();
+    return;
+  }
+  const tr = e.target.closest('tr[data-item]');
+  if (tr) openRawForItem(tr.dataset.item);
+});
+
+['best', 'avoid'].forEach(id => {
+  $(id).addEventListener('click', e => {
+    const li = e.target.closest('li[data-item]');
+    if (li) openRawForItem(li.dataset.item);
+  });
+});
+
+$('trendToggle').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-grain]');
+  if (!btn) return;
+  trendGrain = btn.dataset.grain;
+  $('trendToggle').querySelectorAll('button').forEach(b => b.classList.toggle('active-pill', b === btn));
+  if (lastAnalysis) renderCharts(lastAnalysis);
+});
+
+let rawTimer;
+$('rawSearch').addEventListener('input', e => {
+  clearTimeout(rawTimer);
+  rawTimer = setTimeout(() => {
+    rawState.q = e.target.value.trim();
+    rawState.offset = 0;
+    loadRawRows();
+  }, 220);
+});
+$('clearRawFilter').addEventListener('click', () => { rawState.item = ''; rawState.offset = 0; loadRawRows(); });
+$('rawPrev').addEventListener('click', () => { rawState.offset = Math.max(0, rawState.offset - rawState.limit); loadRawRows(); });
+$('rawNext').addEventListener('click', () => { if (rawState.offset + rawState.limit < rawState.total) { rawState.offset += rawState.limit; loadRawRows(); } });
+
+$('files').addEventListener('click', e => {
+  const scopeBtn = e.target.closest('button[data-scope]');
+  if (scopeBtn) {
+    $('fileFilter').value = scopeBtn.dataset.scope;
+    load();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  const delBtn = e.target.closest('button[data-id]');
+  if (delBtn) armable(delBtn, async () => {
+    await fetch(`/api/files/${delBtn.dataset.id}`, { method: 'DELETE' });
+    if ($('fileFilter').value === delBtn.dataset.id) $('fileFilter').value = 'all';
+    setStatus('File removed.');
+    toast('File removed');
+    load();
+  });
+});
+
+$('clearAll').addEventListener('click', e => armable(e.currentTarget, async () => {
+  await fetch('/api/files', { method: 'DELETE' });
+  $('fileFilter').value = 'all';
+  rawState.item = '';
+  rawState.offset = 0;
+  setStatus('All stored data deleted.');
+  toast('All data cleared');
+  load();
+}));
+
+$('file').addEventListener('change', e => { handleFileSelection(e.target.files); e.target.value = ''; });
+['dragover', 'drop'].forEach(ev => window.addEventListener(ev, e => e.preventDefault()));
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => handleFileSelection(e.dataTransfer.files));
+
+load();
+</script>
+</body>
+</html>

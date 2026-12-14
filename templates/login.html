@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign In — Data Analyzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f7fb;
+  --bg-accent:radial-gradient(1000px 600px at 10% -10%, rgba(99,102,241,.2), transparent 60%),
+              radial-gradient(900px 560px at 100% 0%, rgba(6,182,212,.18), transparent 55%),
+              radial-gradient(800px 520px at 50% 115%, rgba(236,72,153,.12), transparent 60%);
+  --card:rgba(255,255,255,.9);
+  --card-solid:#ffffff;
+  --surface:#f1f5f9;
+  --text:#0b1220;
+  --muted:#64748b;
+  --line:rgba(15,23,42,.08);
+  --primary:#6366f1;
+  --primary-2:#06b6d4;
+  --bad:#ef4444;
+  --good:#10b981;
+  --shadow:0 1px 2px rgba(15,23,42,.04), 0 24px 50px -20px rgba(15,23,42,.22);
+}
+html[data-theme="dark"]{
+  --bg:#070b16;
+  --bg-accent:radial-gradient(1000px 600px at 10% -10%, rgba(99,102,241,.3), transparent 60%),
+              radial-gradient(900px 560px at 100% 0%, rgba(6,182,212,.22), transparent 55%),
+              radial-gradient(800px 520px at 50% 115%, rgba(236,72,153,.16), transparent 60%);
+  --card:rgba(15,23,42,.78);
+  --card-solid:#0f172a;
+  --surface:rgba(30,41,59,.7);
+  --text:#e8eef8;
+  --muted:#8b9bb4;
+  --line:rgba(148,163,184,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 26px 60px -20px rgba(0,0,0,.75);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;
+  background:var(--bg);background-image:var(--bg-accent);background-attachment:fixed;
+  color:var(--text);font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  line-height:1.5;overflow-x:hidden;
+}
+.shell{
+  width:100%;max-width:920px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;align-items:stretch;
+}
+.hero,.auth-card{
+  min-width:0;background:var(--card);backdrop-filter:blur(16px);
+  border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:var(--shadow);
+}
+.hero{
+  display:flex;flex-direction:column;justify-content:space-between;gap:20px;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,rgba(99,102,241,.14),rgba(6,182,212,.08) 55%,rgba(236,72,153,.08)),var(--card);
+}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.logo{
+  width:48px;height:48px;flex:0 0 auto;border-radius:15px;display:grid;place-items:center;font-size:1.4rem;
+  background:linear-gradient(135deg,#6366f1 0%,#06b6d4 55%,#10b981 100%);
+  box-shadow:0 12px 26px -8px rgba(99,102,241,.6);
+}
+h1{margin:0;font-size:1.55rem;font-weight:800;letter-spacing:-.03em}
+.sub{color:var(--muted);font-size:.88rem;margin:4px 0 0;line-height:1.55}
+.lead{font-size:.98rem;color:var(--text);font-weight:550;margin:0 0 4px}
+.perks{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.perks li{
+  display:flex;align-items:flex-start;gap:12px;font-size:.87rem;
+  padding:12px 14px;border-radius:14px;background:var(--card-solid);border:1px solid var(--line);
+}
+.perks li>span{font-size:1.15rem;line-height:1.2}
+.perks b{display:block;font-weight:700;margin-bottom:2px}
+.top-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+.top-actions .sub{font-size:.8rem}
+.theme-btn{
+  font:inherit;font-size:.8rem;font-weight:650;padding:7px 12px;border-radius:10px;cursor:pointer;
+  border:1px solid var(--line);background:var(--card-solid);color:var(--text);
+}
+.theme-btn:hover{border-color:var(--primary)}
+
+.resume-bar{
+  display:none;margin-bottom:16px;padding:11px 14px;border-radius:13px;
+  background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);
+  font-size:.85rem;font-weight:650;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.resume-bar a{color:var(--good);text-decoration:none;font-weight:800}
+
+.tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:20px;
+  background:var(--surface);padding:4px;border-radius:14px;border:1px solid var(--line);
+}
+.tab-btn{
+  border:none;background:transparent;color:var(--muted);font:inherit;font-size:.88rem;font-weight:700;
+  padding:10px 8px;border-radius:10px;cursor:pointer;transition:all .18s;
+}
+.tab-btn.active{background:var(--card-solid);color:var(--text);box-shadow:0 2px 10px rgba(15,23,42,.1)}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px}
+.field label span{text-transform:none;letter-spacing:0;font-weight:500}
+.pw-wrap{position:relative;display:flex;align-items:center}
+input[type="text"],input[type="password"]{
+  width:100%;font:inherit;font-size:.95rem;color:var(--text);
+  background:var(--card-solid);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;outline:none;transition:border-color .18s,box-shadow .18s;
+}
+.pw-wrap input{padding-right:48px}
+input:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(99,102,241,.16)}
+.pw-toggle{
+  position:absolute;right:8px;border:none;background:transparent;color:var(--muted);
+  cursor:pointer;font-size:1rem;padding:6px 8px;border-radius:8px;
+}
+.pw-toggle:hover{color:var(--text)}
+
+.topics{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.topic-chip{
+  font:inherit;font-size:.79rem;font-weight:600;padding:6px 12px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--line);color:var(--text);cursor:pointer;transition:all .15s;
+}
+.topic-chip:hover{border-color:var(--primary)}
+.topic-chip.selected{
+  background:linear-gradient(135deg,rgba(99,102,241,.2),rgba(6,182,212,.16));
+  border-color:var(--primary);color:var(--primary);
+}
+
+.btn{
+  width:100%;font:inherit;font-size:.93rem;font-weight:700;padding:13px 16px;border-radius:13px;
+  cursor:pointer;transition:transform .12s,box-shadow .18s,opacity .15s;border:1px solid var(--line);
+  background:var(--card-solid);color:var(--text);
+}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn.primary{
+  border:none;color:#fff;
+  background:linear-gradient(135deg,#6366f1 0%,#06b6d4 100%);
+  box-shadow:0 12px 26px -8px rgba(99,102,241,.6);
+}
+.btn.primary:hover:not(:disabled){box-shadow:0 14px 30px -8px rgba(99,102,241,.75)}
+.divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--muted);font-size:.76rem;font-weight:600}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.msg{margin-top:14px;font-size:.86rem;font-weight:600;min-height:20px;color:var(--bad);line-height:1.45}
+.msg:empty{min-height:0;margin-top:0}
+.msg.ok{color:var(--good)}
+.msg a{color:var(--primary);text-decoration:underline;cursor:pointer;margin-left:6px}
+
+@media (max-width:640px){
+  body{padding:12px 10px 28px}
+  .hero,.auth-card{padding:20px 18px;border-radius:20px}
+  h1{font-size:1.35rem}
+  input[type="text"],input[type="password"]{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <section class="hero">
+    <div>
+      <div class="brand">
+        <div class="logo">📊</div>
+        <div>
+          <h1>Data Analyzer</h1>
+          <p class="sub">Universal Excel &amp; CSV Analytics · Supabase &amp; MySQL Workbench</p>
+        </div>
+      </div>
+      <p class="lead">Sign in or create a workspace, pick your topic, and analyze any spreadsheet with monthly targets &amp; PDF/Word reports.</p>
+      <ul class="perks">
+        <li><span>🎯</span><div><b>Topic-first workspace</b><div class="sub">Sales, inventory, marks, attendance, expenses, or any custom topic.</div></div></li>
+        <li><span>📦</span><div><b>Monthly quantity planner</b><div class="sub">Boost high-demand items and keep slow movers at a lean level.</div></div></li>
+        <li><span>📄</span><div><b>PDF, Word &amp; CSV exports</b><div class="sub">Formatted reports and untouched raw datasets, anytime.</div></div></li>
+      </ul>
+    </div>
+    <div class="top-actions">
+      <span class="sub">Mobile &amp; desktop ready</span>
+      <button type="button" class="theme-btn" id="themeBtn">🌙 Dark</button>
+    </div>
+  </section>
+
+  <section class="auth-card">
+    <div id="resumeBar" class="resume-bar">
+      <span id="resumeText">Signed in</span>
+      <a href="/">Open Dashboard →</a>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabLogin">Sign In</button>
+      <button type="button" class="tab-btn" id="tabRegister">Create Account</button>
+    </div>
+
+    <form id="authForm">
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="e.g. alex_store" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="password" placeholder="At least 4 characters" autocomplete="current-password" required>
+          <button type="button" class="pw-toggle" id="pwToggle" title="Show or hide password" aria-label="Show password">👁️</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Topic you work on <span id="topicHint">(optional on sign-in)</span></label>
+        <div class="topics" id="topicChips">
+          <button type="button" class="topic-chip selected" data-topic="Sales & Retail">🛍️ Sales &amp; Retail</button>
+          <button type="button" class="topic-chip" data-topic="Inventory & Stock">📦 Inventory &amp; Stock</button>
+          <button type="button" class="topic-chip" data-topic="Student Marks">🎓 Student Marks</button>
+          <button type="button" class="topic-chip" data-topic="Attendance">📋 Attendance</button>
+          <button type="button" class="topic-chip" data-topic="Expenses & Finance">💳 Expenses</button>
+          <button type="button" class="topic-chip" data-topic="Customers & CRM">👥 Customers</button>
+        </div>
+        <input type="text" id="topicInput" value="Sales & Retail" placeholder="Or type any custom topic (e.g. Pharmacy Stock, Gym)…">
+      </div>
+
+      <button type="submit" class="btn primary" id="submitBtn">Sign In &amp; Open Dashboard →</button>
+    </form>
+
+    <div class="divider">or skip login</div>
+    <button type="button" class="btn" id="guestBtn">🚀 Continue as Guest with Selected Topic</button>
+
+    <div id="msg" class="msg"></div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let mode = 'login';
+let inFlight = false;
+let topicTouched = false;
+
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('da_theme', t);
+  $('themeBtn').textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+}
+applyTheme(localStorage.getItem('da_theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+$('themeBtn').addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+$('pwToggle').addEventListener('click', () => {
+  const pw = $('password');
+  const show = pw.type === 'password';
+  pw.type = show ? 'text' : 'password';
+  $('pwToggle').textContent = show ? '🙈' : '👁️';
+});
+
+function setBusy(busy, label) {
+  inFlight = busy;
+  $('submitBtn').disabled = busy;
+  $('guestBtn').disabled = busy;
+  if (busy && label) {
+    $('submitBtn').textContent = label;
+  } else {
+    $('submitBtn').textContent = mode === 'login' ? 'Sign In & Open Dashboard →' : 'Create Account & Start →';
+  }
+}
+
+function setMode(m) {
+  if (inFlight) return;
+  mode = m;
+  $('tabLogin').classList.toggle('active', m === 'login');
+  $('tabRegister').classList.toggle('active', m === 'register');
+  $('submitBtn').textContent = m === 'login' ? 'Sign In & Open Dashboard →' : 'Create Account & Start →';
+  $('password').setAttribute('autocomplete', m === 'login' ? 'current-password' : 'new-password');
+  $('topicHint').textContent = m === 'login' ? '(optional — pick only to switch topic)' : '(saved to your profile)';
+  $('msg').innerHTML = '';
+}
+$('tabLogin').addEventListener('click', () => setMode('login'));
+$('tabRegister').addEventListener('click', () => setMode('register'));
+
+$('topicChips').addEventListener('click', e => {
+  const chip = e.target.closest('.topic-chip');
+  if (!chip) return;
+  topicTouched = true;
+  document.querySelectorAll('.topic-chip').forEach(c => c.classList.toggle('selected', c === chip));
+  $('topicInput').value = chip.dataset.topic;
+});
+
+$('topicInput').addEventListener('input', () => {
+  topicTouched = true;
+  const val = $('topicInput').value.trim();
+  document.querySelectorAll('.topic-chip').forEach(c => c.classList.toggle('selected', c.dataset.topic === val));
+});
+
+$('authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (inFlight) return;
+  $('msg').className = 'msg';
+  $('msg').innerHTML = '';
+
+  const username = $('username').value.trim();
+  const password = $('password').value;
+  if (username.length < 2) {
+    $('msg').textContent = 'Username must be at least 2 characters.';
+    return;
+  }
+  if (password.length < 4) {
+    $('msg').textContent = 'Password must be at least 4 characters.';
+    return;
+  }
+
+  const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/register';
+  setBusy(true, mode === 'login' ? 'Signing in…' : 'Creating account…');
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username,
+        password,
+        topic: (mode === 'register' || topicTouched) ? $('topicInput').value : '',
+      }),
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setBusy(false);
+      if (res.status === 409 && mode === 'register') {
+        $('msg').textContent = 'That username already exists. ';
+        const link = document.createElement('a');
+        link.textContent = 'Switch to Sign In →';
+        link.onclick = () => setMode('login');
+        $('msg').appendChild(link);
+      } else {
+        $('msg').textContent = out.error || 'Authentication failed';
+      }
+      return;
+    }
+    $('msg').className = 'msg ok';
+    $('msg').textContent = 'Success! Opening dashboard…';
+    location.replace('/');
+  } catch (err) {
+    setBusy(false);
+    $('msg').textContent = 'Network error: ' + err.message;
+  }
+});
+
+$('guestBtn').addEventListener('click', async () => {
+  if (inFlight) return;
+  $('msg').className = 'msg';
+  $('msg').innerHTML = '';
+  setBusy(true);
+  $('guestBtn').textContent = 'Starting guest session…';
+  try {
+    const res = await fetch('/api/auth/guest', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic: $('topicInput').value || 'General Analytics' }),
+    });
+    if (res.ok) {
+      location.replace('/');
+      return;
+    }
+    $('msg').textContent = 'Could not start guest session';
+  } catch (err) {
+    $('msg').textContent = 'Network error: ' + err.message;
+  }
+  setBusy(false);
+  $('guestBtn').textContent = '🚀 Continue as Guest with Selected Topic';
+});
+
+// Already signed in? Show quick-resume banner
+fetch('/api/auth/me', { credentials: 'same-origin' })
+  .then(r => r.json())
+  .then(me => {
+    if (me && me.authenticated) {
+      $('resumeBar').style.display = 'flex';
+      $('resumeText').textContent = `Already active as ${me.guest ? 'Guest' : me.username} (${me.topic})`;
+    }
+  })
+  .catch(() => {});
+</script>
+</body>
+</html>
